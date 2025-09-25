@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Battleships Online - Игровой интерфейс</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e8eaf6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .game-container {
+            max-width: 100vw;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: row;
+        }
+
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ffffff;
+            background: transparent;
+            padding: 16px;
+        }
+
+        .game-header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 6px;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #64b5f6, #42a5f5, #2196f3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .game-header .subtitle {
+            font-size: 1rem;
+            opacity: 0.8;
+            color: #b0bec5;
+            font-weight: 400;
+        }
+
+        .game-mode-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            background: transparent;
+            padding: 12px;
+        }
+
+        .mode-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            color: #e8eaf6;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .mode-btn:hover::before {
+            left: 100%;
+        }
+
+        .mode-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .mode-btn.active {
+            background: linear-gradient(135deg, #4fc3f7, #29b6f6);
+            color: #ffffff;
+            box-shadow: 0 8px 25px rgba(79, 195, 247, 0.3);
+            border-color: rgba(79, 195, 247, 0.5);
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: row;
+            gap: 24px;
+            align-items: flex-start;
+            justify-content: center;
+            flex-wrap: nowrap;
+            margin-bottom: 32px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .game-board-container {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .game-board-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        }
+
+        .board-section {
+            margin-bottom: 0;
+        }
+
+        .board-title {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #81c784, #66bb6a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(11, 42px);
+            grid-template-rows: repeat(11, 42px);
+            gap: 3px;
+            background: linear-gradient(135deg, #1e3a8a, #1e40af);
+            padding: 16px;
+            border-radius: 16px;
+            margin: 0 auto;
+            box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .board-cell {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .board-cell:hover {
+            background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+
+        .board-cell.coordinate {
+            background: linear-gradient(135deg, #374151, #1f2937);
+            color: #f3f4f6;
+            cursor: default;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-color: rgba(75, 85, 99, 0.5);
+        }
+
+        .board-cell.coordinate:hover {
+            transform: none;
+            background: linear-gradient(135deg, #374151, #1f2937);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Состояния клеток */
+        .board-cell.ship {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            font-weight: bold;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.2);
+        }
+
+        .board-cell.ship-preview {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            font-weight: bold;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.2);
+            opacity: 0.7;
+            cursor: pointer;
+        }
+
+        .board-cell.ship-invalid {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            font-weight: bold;
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .ship-item.selected {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-color: rgba(59, 130, 246, 0.5);
+            transform: scale(1.05);
+        }
+
+        .ship-item.used {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .ship-item.used .ship-name::after {
+            content: " ✓";
+            color: #10b981;
+            font-weight: bold;
+        }
+
+        .board-cell.hit {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4);
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+
+        .board-cell.miss {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            box-shadow: 0 2px 4px rgba(107, 114, 128, 0.3);
+            border-color: rgba(107, 114, 128, 0.5);
+        }
+
+        .board-cell.sunk {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            color: white;
+            box-shadow: 0 4px 8px rgba(124, 58, 237, 0.4);
+            border-color: rgba(124, 58, 237, 0.6);
+        }
+
+        .board-cell.possible {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            box-shadow: 0 4px 8px rgba(245, 158, 11, 0.3);
+            border-color: rgba(245, 158, 11, 0.6);
+        }
+
+        .board-cell.invalid {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            box-shadow: 0 4px 8px rgba(239, 68, 68, 0.4);
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+
+        /* Корабли для расстановки */
+        .ships-panel {
+            background: transparent;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .ships-title {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ffffff;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .ships-list {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .ship-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .ship-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .ship-item.selected {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.2);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+
+        .ship-item.used {
+            opacity: 0.4;
+            cursor: not-allowed;
+            background: rgba(107, 114, 128, 0.2);
+        }
+
+        .ship-preview {
+            display: flex;
+            gap: 3px;
+        }
+
+        .ship-part {
+            width: 14px;
+            height: 14px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            border-radius: 3px;
+            box-shadow: 0 2px 4px rgba(59, 130, 246, 0.3);
+        }
+
+        .ship-name {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #e8eaf6;
+        }
+
+        /* Панель управления */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+        }
+
+        .control-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-width: 120px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .control-btn:hover::before {
+            left: 100%;
+        }
+
+        .control-btn.primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+            border: 1px solid rgba(59, 130, 246, 0.5);
+        }
+
+        .control-btn.primary:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(59, 130, 246, 0.4);
+        }
+
+        .control-btn.secondary {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            box-shadow: 0 8px 25px rgba(107, 114, 128, 0.3);
+            border: 1px solid rgba(107, 114, 128, 0.5);
+        }
+
+        .control-btn.secondary:hover {
+            background: linear-gradient(135deg, #4b5563, #374151);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(107, 114, 128, 0.4);
+        }
+
+        .control-btn.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+        }
+
+        .control-btn.success:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(16, 185, 129, 0.4);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+        }
+
+        /* Информационная панель */
+        .info-panel {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 220px;
+            max-width: 250px;
+            align-self: flex-start;
+            margin-bottom: 24px;
+            flex-shrink: 0;
+        }
+
+        .info-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Чат */
+        .chat-panel {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: 220px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            max-height: 140px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-message {
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            padding: 4px 0;
+        }
+
+        .chat-message.system {
+            color: #9ca3af;
+            font-style: italic;
+        }
+
+        .chat-message.player {
+            color: #e8eaf6;
+            font-weight: 500;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 12px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e8eaf6;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-input input::placeholder {
+            color: #9ca3af;
+        }
+
+        .chat-input button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .chat-input button:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1200px) and (min-width: 901px) {
+            .game-area {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .info-panel {
+                order: 3;
+                min-width: 300px;
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .game-area {
+                flex-direction: column;
+                gap: 24px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .chat-sidebar {
+                width: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(11, 32px);
+                grid-template-rows: repeat(11, 32px);
+                gap: 2px;
+                padding: 12px;
+            }
+            
+            .board-cell {
+                font-size: 0.7rem;
+            }
+            
+            .control-panel {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+            }
+            
+            .control-btn {
+                width: 100%;
+                max-width: 240px;
+            }
+            
+            .main-content {
+                padding: 16px;
+                margin-left: 300px;
+                max-width: calc(100vw - 300px);
+            }
+            
+            .main-content.chat-collapsed {
+                margin-left: 0;
+                max-width: 100vw;
+            }
+            
+            .game-header {
+                padding: 12px;
+                margin-bottom: 16px;
+            }
+            
+            .game-header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .game-mode-selector {
+                flex-direction: column;
+                gap: 12px;
+                padding: 8px;
+            }
+            
+            .mode-buttons {
+                justify-content: center;
+            }
+            
+            .info-panel {
+                flex-direction: column;
+                gap: 16px;
+                padding: 20px;
+            }
+            
+            .chat-sidebar {
+                width: 300px;
+            }
+            
+            .chat-toggle-main {
+                width: 40px;
+                height: 40px;
+                padding: 10px;
+                font-size: 1rem;
+            }
+            
+            .chat-toggle-main.hidden {
+                opacity: 0.6;
+            }
+            
+            .turn-indicator {
+                padding: 10px 16px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-board {
+                grid-template-columns: repeat(11, 28px);
+                grid-template-rows: repeat(11, 28px);
+                gap: 1px;
+                padding: 10px;
+            }
+            
+            .board-cell {
+                font-size: 0.6rem;
+            }
+            
+            .main-content {
+                padding: 12px;
+                margin-left: 280px;
+                max-width: calc(100vw - 280px);
+            }
+            
+            .main-content.chat-collapsed {
+                margin-left: 0;
+                max-width: 100vw;
+            }
+            
+            .game-header {
+                padding: 8px;
+            }
+            
+            .game-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .game-mode-selector {
+                flex-direction: column;
+                gap: 8px;
+                padding: 6px;
+            }
+            
+            .mode-buttons {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .mode-btn {
+                width: 100%;
+                padding: 12px 16px;
+                font-size: 0.9rem;
+            }
+            
+            .info-panel {
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px;
+            }
+            
+            .turn-indicator {
+                padding: 8px 12px;
+                font-size: 0.7rem;
+            }
+            
+            .chat-sidebar {
+                width: 280px;
+            }
+            
+            .chat-toggle-main {
+                width: 36px;
+                height: 36px;
+                padding: 8px;
+                font-size: 0.9rem;
+            }
+            
+            .chat-toggle-main.hidden {
+                opacity: 0.6;
+            }
+        }
+
+        /* Модальное окно подтверждения */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            transform: scale(0.8);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .modal-message {
+            font-size: 1rem;
+            color: #e8eaf6;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-btn.confirm {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+        }
+
+        .modal-btn.confirm:hover {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .modal-btn.cancel {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+            color: white;
+            border: 1px solid rgba(107, 114, 128, 0.5);
+        }
+
+        .modal-btn.cancel:hover {
+            background: linear-gradient(135deg, #4b5563, #374151);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(107, 114, 128, 0.4);
+        }
+
+        /* Анимации */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .board-cell.hit {
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        /* Индикатор хода в блоке режимов */
+        .turn-indicator {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .turn-indicator.your-turn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: rgba(16, 185, 129, 0.5);
+        }
+
+        .turn-indicator.ai-thinking {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            border-color: rgba(245, 158, 11, 0.5);
+        }
+
+        /* Боковая панель чата */
+        .chat-sidebar {
+            width: 360px;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .chat-sidebar.collapsed {
+            width: 0;
+            overflow: hidden;
+            border-right: none;
+        }
+
+        .chat-sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-sidebar-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .chat-toggle-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #e8eaf6;
+            font-size: 1rem;
+        }
+
+        .chat-toggle-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(1.05);
+        }
+
+        .chat-sidebar-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .chat-messages-sidebar {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 16px;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            max-height: calc(100vh - 200px);
+        }
+
+        .chat-message-sidebar {
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-message-sidebar.system {
+            color: #9ca3af;
+            font-style: italic;
+            background: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.2);
+        }
+
+        .chat-message-sidebar.player {
+            color: #e8eaf6;
+            font-weight: 500;
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .chat-message-sidebar.ai {
+            color: #fbbf24;
+            font-weight: 500;
+            background: rgba(245, 158, 11, 0.1);
+            border-color: rgba(245, 158, 11, 0.2);
+        }
+
+        .chat-input-sidebar {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .chat-input-sidebar input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e8eaf6;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-input-sidebar input::placeholder {
+            color: #9ca3af;
+        }
+
+        .chat-input-sidebar button {
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .chat-input-sidebar button:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Основной контент */
+        .main-content {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            min-height: 100vh;
+            margin-left: 360px;
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            max-width: calc(100vw - 360px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .main-content.chat-collapsed {
+            margin-left: 0;
+            max-width: 100vw;
+        }
+
+        /* Кнопка переключения чата в блоке режимов */
+        .chat-toggle-main {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            color: #e8eaf6;
+            font-size: 1.1rem;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .chat-toggle-main::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .chat-toggle-main:hover::before {
+            left: 100%;
+        }
+
+        .chat-toggle-main:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .chat-toggle-main.hidden {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Боковая панель чата -->
+        <div class="chat-sidebar" id="chatSidebar">
+            <div class="chat-sidebar-header">
+                <div class="chat-sidebar-title"><i class="fas fa-comments"></i> Чат</div>
+                <button class="chat-toggle-btn" id="chatToggleBtn"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="chat-sidebar-content">
+                <div class="chat-messages-sidebar" id="chatMessagesSidebar">
+                    <div class="chat-message-sidebar system"><i class="fas fa-gamepad"></i> Добро пожаловать в Battleships Online!</div>
+                    <div class="chat-message-sidebar system"><i class="fas fa-robot"></i> ИИ готов к игре. Сложность: Средняя</div>
+                    <div class="chat-message-sidebar system"><i class="fas fa-ship"></i> Расставьте ваши корабли для начала игры</div>
+                    <div class="chat-message-sidebar ai"><i class="fas fa-robot"></i> Привет! Я готов к игре. Удачи!</div>
+                    <div class="chat-message-sidebar player"><i class="fas fa-user"></i> Спасибо! Начинаем!</div>
+                </div>
+                <div class="chat-input-sidebar">
+                    <input type="text" placeholder="Введите сообщение..." id="chatInputSidebar">
+                    <button id="sendMessageSidebar"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Основной контент -->
+        <div class="main-content" id="mainContent">
+            <!-- Заголовок -->
+            <div class="game-header">
+                <h1><i class="fas fa-ship"></i> Battleships Online</h1>
+                <div class="subtitle">Морской бой с ИИ</div>
+            </div>
+
+            <!-- Выбор режима игры с кнопкой чата и индикатором хода -->
+            <div class="game-mode-selector">
+                <button class="chat-toggle-main" id="chatToggleMain"><i class="fas fa-comments"></i></button>
+                <div class="mode-buttons">
+                    <button class="mode-btn active" data-mode="pve"><i class="fas fa-robot"></i> Против ИИ</button>
+                    <button class="mode-btn" data-mode="pvp"><i class="fas fa-users"></i> Против игрока</button>
+                    <button class="mode-btn" data-mode="local"><i class="fas fa-home"></i> Локальная игра</button>
+                </div>
+                <div class="turn-indicator ai-thinking" id="turnIndicator">
+                    <i class="fas fa-robot"></i> Ход ИИ
+                </div>
+            </div>
+
+
+        <!-- Панель кораблей (только при расстановке) -->
+        <div class="ships-panel" id="shipsPanel">
+            <div class="ships-title"><i class="fas fa-ship"></i> Расстановка кораблей</div>
+            <div class="ships-list">
+                <div class="ship-item" data-ship="battleship" data-size="4" data-count="1" data-placed="0">
+                    <div class="ship-preview">
+                        <div class="ship-part"></div>
+                        <div class="ship-part"></div>
+                        <div class="ship-part"></div>
+                        <div class="ship-part"></div>
+                    </div>
+                    <span class="ship-name">Линкор (4) - <span class="ship-count">0/1</span></span>
+                </div>
+                <div class="ship-item" data-ship="cruiser" data-size="3" data-count="2" data-placed="0">
+                    <div class="ship-preview">
+                        <div class="ship-part"></div>
+                        <div class="ship-part"></div>
+                        <div class="ship-part"></div>
+                    </div>
+                    <span class="ship-name">Крейсер (3) - <span class="ship-count">0/2</span></span>
+                </div>
+                <div class="ship-item" data-ship="destroyer" data-size="2" data-count="3" data-placed="0">
+                    <div class="ship-preview">
+                        <div class="ship-part"></div>
+                        <div class="ship-part"></div>
+                    </div>
+                    <span class="ship-name">Эсминец (2) - <span class="ship-count">0/3</span></span>
+                </div>
+                <div class="ship-item" data-ship="submarine" data-size="1" data-count="4" data-placed="0">
+                    <div class="ship-preview">
+                        <div class="ship-part"></div>
+                    </div>
+                    <span class="ship-name">Подлодка (1) - <span class="ship-count">0/4</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Игровая область -->
+        <div class="game-area">
+            <!-- Поле игрока -->
+            <div class="game-board-container">
+                <div class="board-section">
+                    <div class="board-title"><i class="fas fa-crosshairs"></i> Ваше поле (корабли)</div>
+                    <div class="game-board" id="playerBoard">
+                        <!-- Координаты -->
+                        <div class="board-cell coordinate"></div>
+                        <div class="board-cell coordinate">A</div>
+                        <div class="board-cell coordinate">B</div>
+                        <div class="board-cell coordinate">C</div>
+                        <div class="board-cell coordinate">D</div>
+                        <div class="board-cell coordinate">E</div>
+                        <div class="board-cell coordinate">F</div>
+                        <div class="board-cell coordinate">G</div>
+                        <div class="board-cell coordinate">H</div>
+                        <div class="board-cell coordinate">I</div>
+                        <div class="board-cell coordinate">J</div>
+                        
+                        <!-- Строки поля -->
+                        <div class="board-cell coordinate">1</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">2</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">3</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">4</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">5</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">6</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">7</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">8</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">9</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">10</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Нижнее поле - поле противника -->
+            <div class="game-board-container">
+                <div class="board-section">
+                    <div class="board-title"><i class="fas fa-bullseye"></i> Поле противника (выстрелы)</div>
+                    <div class="game-board" id="enemyBoard">
+                        <!-- Координаты -->
+                        <div class="board-cell coordinate"></div>
+                        <div class="board-cell coordinate">A</div>
+                        <div class="board-cell coordinate">B</div>
+                        <div class="board-cell coordinate">C</div>
+                        <div class="board-cell coordinate">D</div>
+                        <div class="board-cell coordinate">E</div>
+                        <div class="board-cell coordinate">F</div>
+                        <div class="board-cell coordinate">G</div>
+                        <div class="board-cell coordinate">H</div>
+                        <div class="board-cell coordinate">I</div>
+                        <div class="board-cell coordinate">J</div>
+                        
+                        <!-- Строки поля -->
+                        <div class="board-cell coordinate">1</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">2</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">3</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">4</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">5</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">6</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">7</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">8</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">9</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        
+                        <div class="board-cell coordinate">10</div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                        <div class="board-cell"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Информационная панель -->
+            <div class="info-panel">
+                <div class="info-item">
+                    <div class="info-label">Режим игры</div>
+                    <div class="info-value">Против ИИ</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Сложность ИИ</div>
+                    <div class="info-value">Средняя</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Ваши корабли</div>
+                    <div class="info-value">10/10</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Корабли ИИ</div>
+                    <div class="info-value">10/10</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Ход</div>
+                    <div class="info-value">1</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Время игры</div>
+                    <div class="info-value">00:05</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Панель управления -->
+        <div class="control-panel">
+            <button class="control-btn secondary" id="randomShips"><i class="fas fa-dice"></i> Случайная расстановка</button>
+            <button class="control-btn secondary" id="clearShips"><i class="fas fa-trash"></i> Очистить поле</button>
+            <button class="control-btn primary" id="startGame" disabled><i class="fas fa-rocket"></i> Начать игру</button>
+            <button class="control-btn secondary" id="surrender"><i class="fas fa-flag"></i> Сдаться</button>
+        </div>
+
+
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения смены режима -->
+    <div class="modal-overlay" id="modeChangeModal">
+        <div class="modal-content">
+            <div class="modal-title">
+                <i class="fas fa-exclamation-triangle"></i>
+                Смена режима игры
+            </div>
+            <div class="modal-message">
+                При смене режима игры все текущие настройки будут сброшены:<br>
+                • Размещенные корабли<br>
+                • Прогресс игры<br>
+                • Счетчики<br><br>
+                Вы уверены, что хотите продолжить?
+            </div>
+            <div class="modal-buttons">
+                <button class="modal-btn cancel" id="cancelModeChange">
+                    <i class="fas fa-times"></i> Отмена
+                </button>
+                <button class="modal-btn confirm" id="confirmModeChange">
+                    <i class="fas fa-check"></i> Подтвердить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Демонстрационный JavaScript для интерактивности
+        document.addEventListener('DOMContentLoaded', function() {
+            // Выбор режима игры
+            const modeButtons = document.querySelectorAll('.mode-btn');
+            let pendingModeChange = null;
+
+            modeButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Если это уже активный режим, ничего не делаем
+                    if (this.classList.contains('active')) {
+                        return;
+                    }
+                    
+                    // Проверяем, есть ли размещенные корабли
+                    if (placedShips.length > 0) {
+                        // Показываем модальное окно подтверждения
+                        pendingModeChange = this;
+                        showModeChangeModal();
+                    } else {
+                        // Если кораблей нет, сразу меняем режим
+                        changeModeDirectly(this);
+                    }
+                });
+            });
+
+            // Функция смены режима без подтверждения
+            function changeModeDirectly(targetBtn) {
+                modeButtons.forEach(b => b.classList.remove('active'));
+                targetBtn.classList.add('active');
+                
+                const mode = targetBtn.dataset.mode;
+                updateTurnIndicator(mode);
+                
+                // Очищаем поле при смене режима
+                clearAllShips();
+            }
+
+            // Функция обновления индикатора хода
+            function updateTurnIndicator(mode) {
+                const turnIndicator = document.getElementById('turnIndicator');
+                
+                switch(mode) {
+                    case 'pve':
+                        turnIndicator.innerHTML = '<i class="fas fa-robot"></i> Ход ИИ';
+                        turnIndicator.className = 'turn-indicator ai-thinking';
+                        break;
+                    case 'pvp':
+                        turnIndicator.innerHTML = '<i class="fas fa-users"></i> Ожидание игрока';
+                        turnIndicator.className = 'turn-indicator your-turn';
+                        break;
+                    case 'local':
+                        turnIndicator.innerHTML = '<i class="fas fa-home"></i> Ваш ход';
+                        turnIndicator.className = 'turn-indicator your-turn';
+                        break;
+                    default:
+                        turnIndicator.innerHTML = '<i class="fas fa-crosshairs"></i> Ваш ход';
+                        turnIndicator.className = 'turn-indicator your-turn';
+                }
+            }
+
+            // Инициализация индикатора при загрузке страницы
+            const activeMode = document.querySelector('.mode-btn.active').dataset.mode;
+            updateTurnIndicator(activeMode);
+
+            // Модальное окно подтверждения смены режима
+            const modeChangeModal = document.getElementById('modeChangeModal');
+            const confirmBtn = document.getElementById('confirmModeChange');
+            const cancelBtn = document.getElementById('cancelModeChange');
+
+            function showModeChangeModal() {
+                modeChangeModal.classList.add('show');
+            }
+
+            function hideModeChangeModal() {
+                modeChangeModal.classList.remove('show');
+                pendingModeChange = null;
+            }
+
+            // Подтверждение смены режима
+            confirmBtn.addEventListener('click', function() {
+                if (pendingModeChange) {
+                    changeModeDirectly(pendingModeChange);
+                }
+                hideModeChangeModal();
+            });
+
+            // Отмена смены режима
+            cancelBtn.addEventListener('click', function() {
+                hideModeChangeModal();
+            });
+
+            // Закрытие модального окна по клику на фон
+            modeChangeModal.addEventListener('click', function(e) {
+                if (e.target === modeChangeModal) {
+                    hideModeChangeModal();
+                }
+            });
+
+            // Закрытие модального окна по клавише Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modeChangeModal.classList.contains('show')) {
+                    hideModeChangeModal();
+                }
+            });
+
+            // Игровая логика расстановки кораблей
+            let selectedShip = null;
+            let currentOrientation = 'horizontal'; // 'horizontal' или 'vertical'
+            let gameBoard = Array(10).fill().map(() => Array(10).fill(0));
+            let placedShips = [];
+
+            // Конфигурация кораблей
+            const shipConfig = {
+                battleship: { size: 4, count: 1, name: 'Линкор' },
+                cruiser: { size: 3, count: 2, name: 'Крейсер' },
+                destroyer: { size: 2, count: 3, name: 'Эсминец' },
+                submarine: { size: 1, count: 4, name: 'Подлодка' }
+            };
+
+            // Выбор корабля для расстановки
+            const shipItems = document.querySelectorAll('.ship-item');
+            shipItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    if (this.classList.contains('used')) return;
+                    
+                    shipItems.forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedShip = {
+                        type: this.dataset.ship,
+                        size: parseInt(this.dataset.size),
+                        element: this
+                    };
+                });
+            });
+
+            // Поворот корабля (клавиша R или правый клик)
+            document.addEventListener('keydown', function(e) {
+                if (e.key.toLowerCase() === 'r' && selectedShip) {
+                    currentOrientation = currentOrientation === 'horizontal' ? 'vertical' : 'horizontal';
+                    clearPreview();
+                }
+            });
+
+            // Обработка клеток игрового поля
+            const playerBoardCells = document.querySelectorAll('#playerBoard .board-cell:not(.coordinate)');
+            playerBoardCells.forEach((cell, index) => {
+                const row = Math.floor(index / 10);
+                const col = index % 10;
+                
+                cell.addEventListener('mouseenter', function() {
+                    if (selectedShip) {
+                        showShipPreview(row, col, selectedShip.size, currentOrientation);
+                    }
+                });
+                
+                cell.addEventListener('mouseleave', function() {
+                    clearPreview();
+                });
+                
+                cell.addEventListener('click', function() {
+                    if (selectedShip) {
+                        placeShip(row, col, selectedShip, currentOrientation);
+                    }
+                });
+                
+                cell.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    if (selectedShip) {
+                        currentOrientation = currentOrientation === 'horizontal' ? 'vertical' : 'horizontal';
+                        clearPreview();
+                        showShipPreview(row, col, selectedShip.size, currentOrientation);
+                    }
+                });
+            });
+
+            // Показать предварительный просмотр корабля
+            function showShipPreview(row, col, size, orientation) {
+                clearPreview();
+                const cells = getShipCells(row, col, size, orientation);
+                const isValid = isValidPlacement(row, col, size, orientation);
+                
+                cells.forEach(([r, c]) => {
+                    const cellIndex = r * 10 + c;
+                    const cell = playerBoardCells[cellIndex];
+                    if (cell) {
+                        cell.classList.add(isValid ? 'ship-preview' : 'ship-invalid');
+                    }
+                });
+            }
+
+            // Очистить предварительный просмотр
+            function clearPreview() {
+                playerBoardCells.forEach(cell => {
+                    cell.classList.remove('ship-preview', 'ship-invalid');
+                });
+            }
+
+            // Получить координаты клеток корабля
+            function getShipCells(row, col, size, orientation) {
+                const cells = [];
+                for (let i = 0; i < size; i++) {
+                    if (orientation === 'horizontal') {
+                        cells.push([row, col + i]);
+                    } else {
+                        cells.push([row + i, col]);
+                    }
+                }
+                return cells;
+            }
+
+            // Проверить валидность размещения
+            function isValidPlacement(row, col, size, orientation) {
+                const cells = getShipCells(row, col, size, orientation);
+                
+                // Проверка границ поля
+                for (let [r, c] of cells) {
+                    if (r < 0 || r >= 10 || c < 0 || c >= 10) {
+                        return false;
+                    }
+                }
+                
+                // Проверка пересечения с другими кораблями и правило "не касаться"
+                for (let [r, c] of cells) {
+                    // Проверка самой клетки
+                    if (gameBoard[r][c] !== 0) {
+                        return false;
+                    }
+                    
+                    // Проверка соседних клеток (правило "не касаться")
+                    for (let dr = -1; dr <= 1; dr++) {
+                        for (let dc = -1; dc <= 1; dc++) {
+                            const nr = r + dr;
+                            const nc = c + dc;
+                            if (nr >= 0 && nr < 10 && nc >= 0 && nc < 10) {
+                                if (gameBoard[nr][nc] !== 0) {
+                                    // Разрешаем касание только если это клетки того же корабля
+                                    const isPartOfCurrentShip = cells.some(([cr, cc]) => cr === nr && cc === nc);
+                                    if (!isPartOfCurrentShip) {
+                                        return false;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                return true;
+            }
+
+            // Разместить корабль
+            function placeShip(row, col, ship, orientation) {
+                if (!isValidPlacement(row, col, ship.size, orientation)) {
+                    return false;
+                }
+                
+                const cells = getShipCells(row, col, ship.size, orientation);
+                const shipId = placedShips.length + 1;
+                
+                // Размещение на игровом поле
+                cells.forEach(([r, c]) => {
+                    gameBoard[r][c] = shipId;
+                    const cellIndex = r * 10 + c;
+                    const cell = playerBoardCells[cellIndex];
+                    cell.classList.add('ship');
+                    cell.textContent = '■';
+                });
+                
+                // Добавление корабля в список размещенных
+                placedShips.push({
+                    id: shipId,
+                    type: ship.type,
+                    size: ship.size,
+                    cells: cells,
+                    orientation: orientation
+                });
+                
+                // Обновление счетчика
+                updateShipCounter(ship);
+                
+                // Проверка завершения расстановки
+                checkPlacementComplete();
+                
+                clearPreview();
+                return true;
+            }
+
+            // Обновить счетчик кораблей
+            function updateShipCounter(ship) {
+                const currentPlaced = parseInt(ship.element.dataset.placed) + 1;
+                const totalCount = parseInt(ship.element.dataset.count);
+                
+                ship.element.dataset.placed = currentPlaced;
+                ship.element.querySelector('.ship-count').textContent = `${currentPlaced}/${totalCount}`;
+                
+                if (currentPlaced >= totalCount) {
+                    ship.element.classList.add('used');
+                    if (ship.element.classList.contains('selected')) {
+                        ship.element.classList.remove('selected');
+                        selectedShip = null;
+                    }
+                }
+            }
+
+            // Проверить завершение расстановки
+            function checkPlacementComplete() {
+                const totalShips = placedShips.length;
+                const requiredShips = 1 + 2 + 3 + 4; // 1 линкор + 2 крейсера + 3 эсминца + 4 подлодки = 10
+                
+                if (totalShips === requiredShips) {
+                    document.getElementById('startGame').disabled = false;
+                    selectedShip = null;
+                    shipItems.forEach(item => item.classList.remove('selected'));
+                }
+            }
+
+            // Клики по полям
+            const playerCells = document.querySelectorAll('#playerBoard .board-cell:not(.coordinate)');
+            const enemyCells = document.querySelectorAll('#enemyBoard .board-cell:not(.coordinate)');
+
+            playerCells.forEach((cell, index) => {
+                cell.addEventListener('click', function() {
+                    if (this.classList.contains('ship')) {
+                        this.classList.remove('ship');
+                    } else {
+                        this.classList.add('ship');
+                    }
+                });
+            });
+
+            enemyCells.forEach((cell, index) => {
+                cell.addEventListener('click', function() {
+                    if (!this.classList.contains('hit') && !this.classList.contains('miss')) {
+                        // Случайный результат для демонстрации
+                        if (Math.random() > 0.7) {
+                            this.classList.add('hit');
+                        } else {
+                            this.classList.add('miss');
+                        }
+                    }
+                });
+            });
+
+            // Кнопки управления
+            // Случайная расстановка кораблей
+            document.getElementById('randomShips').addEventListener('click', function() {
+                clearAllShips();
+                placeShipsRandomly();
+            });
+
+            // Очистка поля
+            document.getElementById('clearShips').addEventListener('click', function() {
+                clearAllShips();
+            });
+
+            // Очистить все корабли
+            function clearAllShips() {
+                // Очистить игровое поле
+                gameBoard = Array(10).fill().map(() => Array(10).fill(0));
+                placedShips = [];
+                selectedShip = null;
+                
+                // Очистить визуальное отображение
+                playerBoardCells.forEach(cell => {
+                    cell.classList.remove('ship', 'ship-preview', 'ship-invalid');
+                    cell.textContent = '';
+                });
+                
+                // Сбросить счетчики кораблей
+                shipItems.forEach(item => {
+                    item.dataset.placed = '0';
+                    item.querySelector('.ship-count').textContent = `0/${item.dataset.count}`;
+                    item.classList.remove('used', 'selected');
+                });
+                
+                document.getElementById('startGame').disabled = true;
+            }
+
+            // Случайная расстановка всех кораблей
+            function placeShipsRandomly() {
+                const ships = [
+                    { type: 'battleship', size: 4, count: 1 },
+                    { type: 'cruiser', size: 3, count: 2 },
+                    { type: 'destroyer', size: 2, count: 3 },
+                    { type: 'submarine', size: 1, count: 4 }
+                ];
+                
+                ships.forEach(shipType => {
+                    for (let i = 0; i < shipType.count; i++) {
+                        let placed = false;
+                        let attempts = 0;
+                        
+                        while (!placed && attempts < 100) {
+                            const row = Math.floor(Math.random() * 10);
+                            const col = Math.floor(Math.random() * 10);
+                            const orientation = Math.random() < 0.5 ? 'horizontal' : 'vertical';
+                            
+                            if (isValidPlacement(row, col, shipType.size, orientation)) {
+                                const shipElement = document.querySelector(`[data-ship="${shipType.type}"]`);
+                                const ship = {
+                                    type: shipType.type,
+                                    size: shipType.size,
+                                    element: shipElement
+                                };
+                                
+                                if (placeShip(row, col, ship, orientation)) {
+                                    placed = true;
+                                }
+                            }
+                            attempts++;
+                        }
+                    }
+                });
+            }
+
+            // Боковая панель чата
+            const chatSidebar = document.getElementById('chatSidebar');
+            const chatToggleBtn = document.getElementById('chatToggleBtn');
+            const chatToggleMain = document.getElementById('chatToggleMain');
+            const mainContent = document.getElementById('mainContent');
+            let chatCollapsed = false;
+
+            // Переключение чата
+            function toggleChat() {
+                chatCollapsed = !chatCollapsed;
+                if (chatCollapsed) {
+                    chatSidebar.classList.add('collapsed');
+                    mainContent.classList.add('chat-collapsed');
+                    chatToggleMain.classList.add('hidden');
+                } else {
+                    chatSidebar.classList.remove('collapsed');
+                    mainContent.classList.remove('chat-collapsed');
+                    chatToggleMain.classList.remove('hidden');
+                }
+            }
+
+            chatToggleBtn.addEventListener('click', toggleChat);
+            chatToggleMain.addEventListener('click', toggleChat);
+
+            // Чат
+            document.getElementById('sendMessageSidebar').addEventListener('click', function() {
+                const input = document.getElementById('chatInputSidebar');
+                const messages = document.getElementById('chatMessagesSidebar');
+                if (input.value.trim()) {
+                    const message = document.createElement('div');
+                    message.className = 'chat-message-sidebar player';
+                    message.innerHTML = `<i class="fas fa-user"></i> Вы: ${input.value}`;
+                    messages.appendChild(message);
+                    messages.scrollTop = messages.scrollHeight;
+                    input.value = '';
+                    
+                    // Автоответ ИИ (демонстрация)
+                    setTimeout(() => {
+                        const aiMessage = document.createElement('div');
+                        aiMessage.className = 'chat-message-sidebar ai';
+                        aiMessage.innerHTML = '<i class="fas fa-robot"></i> ИИ: Интересно! Продолжаем игру!';
+                        messages.appendChild(aiMessage);
+                        messages.scrollTop = messages.scrollHeight;
+                    }, 1000);
+                }
+            });
+
+            document.getElementById('chatInputSidebar').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('sendMessageSidebar').click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
